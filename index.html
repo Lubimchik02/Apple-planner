@@ -1106,7 +1106,9 @@ const SC_DEFAULT = typeof SC_PRESET !== "undefined" ? SC_PRESET : SC_DAYS.map(()
 function normSched(d) {
   const o = { times: SC_TIMES.slice(), days: SC_DEFAULT.map(col => col.slice()) };
   if (d && Array.isArray(d.times)) d.times.forEach((t, i) => { if (i < SC_NUMS.length && typeof t === "string") o.times[i] = t; });
-  if (d && Array.isArray(d.days)) d.days.forEach((col, di) => { if (di < SC_DAYS.length && Array.isArray(col)) col.forEach((v, i) => { if (i < SC_NUMS.length && typeof v === "string") o.days[di][i] = v; }); });
+  // совсем пустое сохранённое расписание (осталось от версии без расписания) — берём исходное
+  const blankDays = d && Array.isArray(d.days) && d.days.every(col => !Array.isArray(col) || col.every(v => !String(v || "").trim()));
+  if (d && Array.isArray(d.days) && !blankDays) d.days.forEach((col, di) => { if (di < SC_DAYS.length && Array.isArray(col)) col.forEach((v, i) => { if (i < SC_NUMS.length && typeof v === "string") o.days[di][i] = v; }); });
   return o;
 }
 const byTime = (a, b) => { const x = a.tm || "99", y = b.tm || "99"; return x < y ? -1 : x > y ? 1 : 0; };
